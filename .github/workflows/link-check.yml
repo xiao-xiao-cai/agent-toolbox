@@ -1,0 +1,76 @@
+name: Link check
+
+# 文档仓库的链接校验：
+# - internal：每次推送 main 时离线检查相对链接与标题锚点，不访问网络，不会因第三方站点波动变红。
+# - external：每周一定时（或手动触发）检查 http(s) 外链，发现失效链接。
+# 本地无需安装任何工具；结果在 Actions 页面查看。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - '.github/workflows/link-check.yml'
+  schedule:
+    # 每周一 03:17 UTC（北京时间 11:17）
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  internal:
+    name: Internal links and anchors
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check relative links and heading anchors
+        uses: lycheeverse/lychee-action@v2
+        with:
+          lycheeVersion: v0.24.2
+          args: >-
+            --offline
+            --include-fragments
+            --no-progress
+            './**/*.md'
+          fail: true
+          failIfEmpty: true
+          jobSummary: true
+
+  external:
+    name: External http(s) links
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore lychee cache
+        uses: actions/cache@v4
+        with:
+          path: .lycheecache
+          key: cache-lychee-${{ github.sha }}
+          restore-keys: cache-lychee-
+      - name: Check http(s) links
+        uses: lycheeverse/lychee-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          lycheeVersion: v0.24.2
+          args: >-
+            --cache
+            --scheme https
+            --no-progress
+            --accept 200,204,206,403,429
+            --max-retries 3
+            --retry-wait-time 2
+            --timeout 30
+            './**/*.md'
+          fail: true
+          failIfEmpty: true
+          jobSummary: true

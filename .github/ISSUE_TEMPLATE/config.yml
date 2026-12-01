@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: SKILL 安装与使用指南 / Installation & Usage Guide
+    url: https://github.com/xiao-xiao-cai/agent-toolbox/blob/main/install/README.md
+    about: 安装或使用 SKILL 前，请先查阅安装指南与各分类说明。Check the install guide first.

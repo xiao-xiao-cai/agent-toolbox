@@ -1,0 +1,44 @@
+name: 功能 / 内容 / 推荐建议
+description: 提出内容方向、分类调整、文档改进，或投稿一条推荐（只写链接与说明，不附副本）。
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: content
+    attributes:
+      label: 建议内容
+      description: 你希望新增或调整什么内容？推荐投稿请附上游地址与一句话说明。
+      placeholder: "希望新增某个分类 / 调整目录结构 / 改进某篇文档 / 推荐一个 SKILL、MCP、Plugin……"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 涉及分类
+      description: 建议涉及哪个目录 / 方面？
+      options:
+        - skills/（新增某个 SKILL）
+        - skills/（分类调整）
+        - recommendations/（推荐投稿）
+        - install/
+        - README / 文档改进
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: rationale
+    attributes:
+      label: 理由 / 价值
+      description: 为什么需要这个改动？对读者 / 维护者有什么价值？
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: 期望效果示例（可选）
+      description: 期望的最终形态，可用文字或示例链接描述
+    validations:
+      required: false

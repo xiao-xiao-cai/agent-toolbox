@@ -1,0 +1,77 @@
+name: Bug / 失效链接报告
+description: 报告失效链接、文档错误、SKILL 安装失败等问题。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 感谢反馈
+
+        本仓库为纯文档 / 个人工具仓库，Bug 多表现为：
+
+        - 链接失效（README / skills / recommendations / install 中的链接）
+        - 文档内容错误或过时
+        - 按 install/ 指南安装 SKILL 失败
+
+        提交前可先自查 [install/README.md](https://github.com/xiao-xiao-cai/agent-toolbox/blob/main/install/README.md)。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及区域
+      description: 问题出现在哪个目录 / 文档？
+      options:
+        - skills/
+        - recommendations/
+        - install/
+        - README / 仓库整体
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: 具体位置
+      description: 出问题的文件路径或链接
+      placeholder: "例如: recommendations/README.md 第 3 行"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 详细描述遇到的问题
+      placeholder: "链接 404 / 描述与实际不符 / 安装失败……"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 使用环境（可选）
+      description: 如果用到了 harness，请填写类型与版本
+      placeholder: "Claude Code v2.x / Codex / OpenCode"
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤（可选）
+      description: 如何一步步遇到该问题
+      placeholder: "1. 打开 xxx\n2. 点击 xxx\n3. 报错……"
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望 vs 实际（可选）
+      description: 期望行为与实际行为的差异
+      placeholder: "期望：…… 实际：……"
+    validations:
+      required: false

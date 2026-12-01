@@ -1,0 +1,49 @@
+name: 使用 / 安装咨询
+description: 咨询如何安装或使用本仓库中的 SKILL。
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提问前建议先查看 [install/README.md](https://github.com/xiao-xiao-cai/agent-toolbox/blob/main/install/README.md) 与对应条目的上游说明。
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 使用环境
+      description: 你在哪个 harness 中使用？
+      options:
+        - Claude Code
+        - Codex
+        - OpenCode
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: goal
+    attributes:
+      label: 想要达成的目标
+      description: 你想实现什么？遇到什么问题？
+      placeholder: "我想在 Claude Code 中安装 xxx 分类下的某个 SKILL……"
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: 已尝试的步骤
+      description: 你已经尝试过哪些方式？
+      placeholder: "1. npx skills add ...\n2. 手动复制目录……"
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: 报错信息（可选）
+      placeholder: "粘贴终端报错或截图描述"
+      render: shell
+    validations:
+      required: false
