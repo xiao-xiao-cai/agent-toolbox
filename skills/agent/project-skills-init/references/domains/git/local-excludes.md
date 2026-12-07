@@ -16,6 +16,7 @@
 | 只在本机当前仓库存在的个人文件 | `.git/info/exclude` | 当前工作副本 | 否 | 个人 AI 配置、临时目录、个人笔记 |
 | 本机所有仓库的编辑器或系统文件 | `core.excludesFile` | 当前机器 | 否 | `.DS_Store`、`Thumbs.db` |
 | 团队共享的规则、测试、正式文档、项目 Skill | 保持跟踪 | 所有协作者 | 是 | `AGENTS.md`、`tests/`、`.agents/skills/` |
+| 只在私有仓维护的开发资料 | 私有仓版本控制 | 有私有远端的开发协作者 | 是（仅私有远端） | 内部 `docs/`、计划目录、`.agents/skills/` |
 
 `core.excludesFile` 只作边界说明，本册不生成、不修改；需要时由用户自行配置。
 
@@ -120,6 +121,7 @@
 | 未确认共享就把 `tests/` 或 `docs/` 排除 | 共享测试与正式文档被隐藏 | 先确认归属；共享则保持跟踪，个人目录再排除 |
 | 未经确认直接写入 | 误伤共享文件，难以回退 | 确认点 1 列清单与授权，写入前复核 |
 | 把个人路径复制进 `ACCEPTANCE.md` | 个人目录随仓库传播 | 报告只写类别、数量与核对结果 |
+| 把私有开发资料加入本地排除当作公开隔离 | 资料在私有仓历史里仍在；公开范围并未改变 | 保持私有仓跟踪，公开范围由清单与发行提取控制 |
 
 ## 9. 核对
 
@@ -141,6 +143,7 @@ git status --short --ignored=matching
 - 文档内容与读者入口归 `../docs/index.md`；README、CONTRIBUTING、CHANGELOG 的写法不归本册。
 - 密钥、配置分层与生产注入归 `../operations/config-and-secrets.md`；仓库侧扫描与供应链入口归 `supply-chain.md`。
 - 全局忽略 `core.excludesFile`、`skip-worktree`、`assume-unchanged` 与历史改写不在本册范围。
+- 私有开发资料与公开范围的划分归 `dual-repository.md`；本册只管只在本机存在的路径。
 
 ## 11. 落地参考（核验日期 2026-12-07）
 

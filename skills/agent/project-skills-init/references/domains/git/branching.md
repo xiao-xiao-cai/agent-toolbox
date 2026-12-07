@@ -16,6 +16,7 @@
 | GitHub Flow | `main` | 大多数 Web、库、应用；持续交付 | 依赖 PR 与 CI 质量 | 需要并行维护多个已发布版本 |
 | Git Flow | `main` + `develop` | 同时满足：有多个版本长期维护，且发布按周/月而非按提交 | 分支同步与合并冲突多 | 单一版本、按提交发布 |
 | Forking | `main` + 版本分支 | 外部贡献者无写权限、超大社区 | 上游同步与 PR 治理成本 | 小团队同仓协作 |
+| 双基线（公开发行 + 私有开发） | `<public>/main` + `<private>/develop` | 公开与私有双远端；公开内容需与开发历史隔离 | 跨基线回合与公开清单维护 | 只有一个远端，或公开内容不是私有子集 |
 
 默认选 GitHub Flow。Git Flow 只在「多版本长期维护」与「周期发布」同时成立时采用；多数项目只承担了它的成本，没有用到它的收益。trunk-based 要求更强的 CI 与开关能力，不因「看起来先进」而选。
 
@@ -37,7 +38,7 @@
 | 字符集 | 小写 ASCII、kebab-case、无空格与中文（必须） | 所有项目 | 分支名、CI 变量、URL | 「slug 用 1–5 个英文词」 |
 | issue 号 | 有单号时带上，便于关联；单人可省略（可选） | 有 issue 系统 | 现有分支与 issue | 「有单号时写 `<type>/<id>-<slug>`」 |
 | 个人前缀 | 不用个人姓名作常态前缀；仅限项目明确的个人沙箱分支（推荐） | 核心成员直推主仓 | 分支清单、贡献指南 | 「个人沙箱分支单独约定，不混入主题分支」 |
-| 版本分支 | `release/<version>` 用于发布准备，`release-x.y` 用于长期维护（可选） | 版本化项目 | tag、发布记录 | 「release 分支从 `main` 拉出，打 tag 后删除」 |
+| 版本分支 | `release/<version>` 用于发布准备，`release-x.y` 用于长期维护（可选） | 版本化项目 | tag、发布记录 | 「release 分支从公开 `main` 拉出，只含提取后的公开文件，打 tag 后删除」 |
 
 ### 4. 生命周期
 
@@ -46,7 +47,7 @@
 | `feature/*` | `main` | `main` | 1–7 天 | 删除 |
 | `fix/*` | `main` | `main` | 1–3 天 | 删除 |
 | `hotfix/*` | 最新 tag | `main` + 维护分支 | 不超过 24 小时 | 删除 |
-| `release/*` | `main` | `main`（打 tag） | 1–3 天验证期 | 打 tag 后删除 |
+| `release/*` | 公开 `main` | 公开 `main`（打 tag） | 1–3 天验证期 | 打 tag 后删除 |
 | `release-x.y` | `release/*` 或 tag | 仅 cherry-pick | 数月至数年 | EOL 后删除或归档 |
 | `main` | — | — | 永久 | 保留 |
 
@@ -126,6 +127,8 @@ git remote show origin
 
 **多版本库**：`main` + `release-x.y`；hotfix 从最新 tag 拉出，同时回合 `main` 与维护分支；`release-x.y` 只接受 cherry-pick；EOL 后归档。版本支持矩阵归 `release-and-tags.md`。
 
+**双远端（公开发行 + 私有开发）**：`<private>/develop` 日常开发，`<public>/main` 只接发行 PR；发行分支从公开基线建、按公开清单提取；合并后回合开发分支并清理发行分支。规则 3–5 条，细节归 `dual-repository.md`。
+
 **monorepo**：分支规则按仓库统一；CODEOWNERS 按包路径；release 分支与 tag 按发布单元；不按包拆分支，避免同步成本。
 
 ## 反例
@@ -139,6 +142,7 @@ git remote show origin
 | 对共享分支 force push | 覆盖他人提交，历史不可恢复 | 用 `--force-with-lease` 仅改写个人分支 |
 | 用个人姓名作分支前缀 | 无法判断用途，人员变动后失义 | 用类型前缀 + 主题 slug |
 | 保护规则只写在文档里 | 平台未强制，压力下被绕过 | 规则落到平台设置，文档写入口 |
+| 把私有开发分支直接合并到公开 `main` | 私有提交与资料进入公开历史，无法撤回 | 从公开基线建发行分支，按公开清单提取后再合并 |
 | 合并后不删分支 | 分支堆积，盘点成本上升 | 合并后删除，定期 `fetch --prune` |
 
 ## 边界与指针
@@ -147,6 +151,7 @@ git remote show origin
 - 审查维度、批准意见与阻塞级别归 `../review/index.md`；本页只管分支与合并通道。
 - tag 格式、发布流程与支持矩阵归 `release-and-tags.md`。
 - 撤销、回滚与历史改写归 `recovery-and-incidents.md`。
+- 公开与私有两个远端的基线划分、推送默认值与发行提取归 `dual-repository.md`；本页只写分支与合并通道。
 - 目录与文件命名归 `structure/index.md`；分支名、提交 scope、tag 名归本模块。
 
 ## 落地参考（核验日期 2026-12-05）

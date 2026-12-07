@@ -18,7 +18,7 @@
 | 维度 | 取值 | 对选型的影响 |
 |---|---|---|
 | 规模 | S（1–3 人）、M（4–20 人）、L（20 人以上或基金会托管） | 决定评审、保护规则、发布自动化、治理文件是否必要 |
-| 公开度 | 私有、公开 | 公开仓库要覆盖安全报告、行为准则、许可证与供应链入口；私有仓库同样禁止凭据入库 |
+| 公开度 | 私有、公开、双仓库（公开发行 + 私有开发） | 公开仓库要覆盖安全报告、行为准则、许可证与供应链入口；私有仓库同样禁止凭据入库；双仓库还要定公开范围、推送目标与发行提取 |
 | 协作方式 | 单人、团队、外部贡献者 | 决定 PR、CODEOWNERS、DCO/CLA、fork 流程与权限 |
 | 托管平台 | GitHub、GitLab、Gitea/Forgejo、其他、未托管 | 决定保护规则、合并队列、发布证明的可用能力 |
 | 发布模型 | 无版本、持续交付、周期版本、多版本并行 | 决定 tag、CHANGELOG、支持矩阵与 release 分支 |
@@ -76,7 +76,7 @@
 4. 核证据：对每个选中条目找项目证据；按第 4 节定标注；工具能完全判定的条目改为机制或完成条件。
 5. 压缩落盘：按第 6 节写成规则；把选型记录写进验收报告，用户确认后写入项目 Skill。
 
-Git 命中本地个人文件时加选 `local-excludes`；只投影共享与个人判定、写入机制，不把个人路径写进项目 Skill。
+Git 命中本地个人文件时加选 `local-excludes`；只投影共享与个人判定、写入机制，不把个人路径写进项目 Skill。Git 命中公开与私有双远端时加选 `dual-repository`，先定公开范围与推送目标，再写发行规则。
 
 ### 多轮提问
 
@@ -125,6 +125,7 @@ Git 命中本地个人文件时加选 `local-excludes`；只投影共享与个�
 | T0 文档、知识库项目 | 文档基础两册；需要文档目录或站点时加 `principles-and-naming` + `document-repo`；有验收时 scope 基础两册；有版本管理时 Git 基础三册 | 3–5 / 3–5 |
 | T0 立项、方案阶段 | 需求基础两册 + 文档 `readers-and-ownership`；代码与测试只列待建立 | 2–4 |
 | S 单人私有工具仓 | Git 基础三册；目录基础三册 + `single-app` + 命中 `stack-*` | 4–6 / 5–7 |
+| S 单人双仓库工具或插件 | Git 基础三册 + `dual-repository`、`release-and-tags`、`branching`（最小集）；目录基础三册 + `single-app` + 命中 `stack-*` | 6–8 / 5–7 |
 | M 公开库、有发布 | Git 基础三册 + `branching`、`pull-requests`、`release-and-tags`、`platform-and-permissions`、`supply-chain`；目录基础三册 + `library-and-cli` + 命中 `stack-*` + `root-and-metadata` | 8–12 / 6–9 |
 | M 前后端 monorepo、模块化单体 + 局部切片 | Git 基础三册 + `branching`、`pull-requests`、`release-and-tags`、`platform-and-permissions`；目录基础三册 + `monorepo` + `fullstack` + `architecture-ddd-and-modularity` + `architecture-vertical-slices-cqrs` + `architecture-presentation` + `stack-js-ts` + `stack-python` | 8–12 / 8–12 |
 | M 对外 REST 服务、单体或模块化单体 | 后端基础三册 + API 五册 + `domain-model-and-transactions` + `backend-verification`；测试基础两册 + `contract-and-e2e`；运维 `config-and-secrets` + `release-and-rollback` | 8–12 |
@@ -159,6 +160,7 @@ Git 命中本地个人文件时加选 `local-excludes`；只投影共享与个�
 | 把风格当替代关系 | 过度改造或混用 | 先定第一层切分与依赖方向，再组合 |
 | 忽略用户明确需求 | 生成的 Skill 不被采用 | 用户需求单列并记录取舍 |
 | 把 i18n 当独立模块重复读 | 入口重复，规则漂移 | 从前端入口的国际化分组选三册 |
+| 把双仓库当单远端 | 只按 `origin` 与主干选册，漏掉公开范围与发行提取 | 先确认公开度是否为双仓库，再读 `dual-repository.md` |
 | 只读组件册，漏样式与国际化 | 主题、文案与布局规则缺失 | 先定画像，再按前端选择表取分册 |
 | 把 L3 厂商规范当官方 | 与现有工具链冲突，争议无法裁决 | 标来源层级，按项目工具链择一 |
 | 把语言风格当跨语言通用 | 把 Tab、全大写常量或异常模型搬错语言 | 跨语言只用 U 公约，语言写法读语言分册 |

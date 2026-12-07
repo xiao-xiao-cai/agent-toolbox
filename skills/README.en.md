@@ -19,7 +19,7 @@ SKILLs are organized by domain, one directory per category:
 | `code-style/` | Code Style | Update existing project code-style and language skills |
 | `docs/` | Documentation | Update existing project documentation skills; Chinese copywriting |
 | `frontend/` | Frontend | Update existing project frontend skills (components, state, styles, accessibility, i18n, performance) |
-| `git/` | Git | Update existing project Git skills (branching, commits, push, PRs, releases, hygiene, recovery) |
+| `git/` | Git | Update existing project Git skills (branching, commits, push, PRs, releases, dual repositories, hygiene, recovery) |
 | `operations/` | Operations | Update existing project operations and release skills |
 | `review/` | Review | Update existing project code-review skills |
 | `scope/` | Scope | Update existing project scope and change-impact skills |
@@ -70,7 +70,7 @@ SKILLs are organized by domain, one directory per category:
 
 | SKILL | Description |
 |---|---|
-| [`git-skill-update`](git/git-skill-update/SKILL.md) | Update and complete an existing project Git skill: gather evidence for branching, commits, push, PRs, releases, and repository hygiene; apply a minimal diff and sync the index and acceptance record |
+| [`git-skill-update`](git/git-skill-update/SKILL.md) | Update and complete an existing project Git skill: gather evidence for branching, commits, push, PRs, releases, public/private dual repositories, and repository hygiene; apply a minimal diff and sync the index and acceptance record |
 
 ### Operations (`operations/`)
 

@@ -13,6 +13,9 @@
 | 决策点 | 规范（档位） | 适用条件 | 项目证据 | 生成写法 |
 |---|---|---|---|---|
 | 远端命名 | 同仓用 `origin`；fork 场景加 `upstream`（推荐） | 有远端 | `git remote -v` | 「从 `upstream/main` 同步，推到 `origin`」 |
+| 多远端命名 | 公开远端 `<public>`、私有远端 `<private>`，不按 `origin` 猜角色（推荐） | 同一项目双远端 | `git remote -v`、推送记录 | 「公开推送写 `<public>`，开发推送写 `<private>`」 |
+| 默认推送 | `remote.pushDefault` 指向私有远端（必须） | 双远端 | `git config --get remote.pushDefault` | 「裸 `git push` 只落入私有仓」 |
+| 公开推送范围 | 只推经审核的发行分支与版本 tag，显式写远端与 refspec（必须） | 双远端 | 推送记录、发布文档 | 「`git push <public> <branch>:<branch>`，不省远端」 |
 | 跟踪关系 | 新分支首次推送用 `-u` 建立跟踪（推荐） | 主题分支 | `git branch -vv` | 「首次推送后确认 `@{u}`」 |
 | push.default | 用 `simple` 或 `current`，不设 `matching`（推荐） | 多分支仓库 | `git config --get push.default` | 「只推当前分支，不批量推所有同名分支」 |
 | 浅克隆 | 浅克隆或部分克隆要记录补齐方式（可选） | CI、大仓库 | `git rev-parse --is-shallow-repository` | 「需要历史时先 `fetch --unshallow`」 |
@@ -40,6 +43,7 @@
 | 改写前备份 | 打备份分支或记录原 SHA（推荐） | 交互式 rebase、filter-repo | reflog、备份分支 | 「改写前留 `backup/<name>`」 |
 | 保护分支 | 平台拒绝时走 PR 或紧急绕过流程（必须） | 分支受保护 | 平台规则 | 「不尝试绕过保护；按绕过流程留痕」 |
 | 推送 tag | 只推目标 tag，不用 `git push --tags`（推荐） | 发布 | tag 列表 | 「显式 `git push origin <tag>`」 |
+| 公开远端批量推送 | 禁止 `--all`、`--tags`、`--mirror`（红线） | 双远端 | 推送记录、远端引用 | 「只推单个发行分支与目标 tag」 |
 
 `--force-with-lease` 只能降低覆盖他人提交的风险，不能把共享分支的改写变成安全操作。改写已推送提交后，所有协作者都要重新同步；未通知就强推，等于让他人基于旧历史继续工作。
 
@@ -63,6 +67,7 @@
 | 子模块权限失败 | 子模块 URL、访问权限 | 修正权限或改用包依赖 |
 | 网络中断 | 已推送的 ref 与对象 | 重试前核对远端状态，不重复强推 |
 | tag 已存在 | 本地与远端 tag 指向 | 不移动已发布 tag；必要时发新版本 |
+| 误推私有分支到公开远端 | 推送记录、公开远端引用与对象 | 停止后续公开操作；按 `recovery-and-incidents.md` 确认影响范围并清理 |
 
 ### 6. 子模块与 LFS 推送
 
@@ -91,6 +96,8 @@
 
 **Fork 贡献**：`origin` 为个人 fork，`upstream` 为上游；从 `upstream/main` 同步；PR base 指向上游 `main`；不向上游直推。
 
+**双远端（公开发行 + 私有开发）**：`<public>` 与 `<private>` 各司其职；默认推送指私有；开发分支只推私有；公开发行只推提取后的单条发行分支与之对应的 tag；提交与推送核对见 `dual-repository.md`。
+
 ## 核对
 
 ```bash
@@ -115,6 +122,8 @@ git diff --cached
 | 子模块先推父仓库 | 父仓库指向不存在的提交 | 先推子模块，再推父仓库 |
 | 忽略 LFS 安装 | 远端只收到指针，克隆缺文件 | 安装 LFS，核对配额与 `.gitattributes` |
 | 用 `git clean -fdx` 清理 | 删除未跟踪的本地文件，不可恢复 | 先 `-n` 预览，取得确认 |
+| 双远端项目只配一个默认推送目标 | 手误把开发分支推到公开远端 | 默认推送指私有；公开推送写远端与 refspec |
+| 把开发分支或完整历史推向公开 | 私有资料外发，删引用也收不回对象 | 只推从公开基线提取的单条发行分支 |
 
 ## 边界与指针
 
@@ -123,6 +132,7 @@ git diff --cached
 - 冲突涉及的代码语义、契约与测试归 `../review/index.md`、`../testing/index.md` 与各领域卡；本页只写操作边界。
 - 提交信息与签名归 `commits.md`。
 - 发布 tag 与不可变发布归 `release-and-tags.md`。
+- 公开与私有两个远端的推送默认值、公开范围与发行提取归 `dual-repository.md`；本页只写推送与同步操作。
 
 ## 落地参考（核验日期 2026-12-05）
 
