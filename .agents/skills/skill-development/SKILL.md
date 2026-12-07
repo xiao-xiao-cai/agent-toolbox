@@ -1,282 +1,130 @@
 ---
 name: skill-development
 description: >
-  创建和优化 AI Agent SKILL.md 文件的完整指南。涵盖编写规范、设计模式、反模式避坑和质量检查清单。 Use when users ask
-  to create, write, or author a new skill, improve an existing skill, or ask
-  about SKILL.md format and best practices. Includes distilling documents,
-  SOPs, and recurring operations into pure AI-usage rules after confirming
-  scope; do not turn source material into a summary. Do NOT use for general AI agent
-  development unrelated to skill creation.
-allowed-tools: Read, Write, Edit, Bash, Glob
-disable: true
+  当用户要求创建、重设计、评审或修复 Agent Skill / SKILL.md，改进 description 或触发，或把文档、SOP、反复流程蒸馏成可复用技能时使用；按八类逐层判定，调用对应的 description 提示词、正文模板与验收门槛；信息不足时只问 1–3 个带推荐项的问题，能从材料判定的不问；不适用于安装/管理现成技能、执行或解释现成技能的业务任务、开发 MCP、编辑 AGENTS.md / CLAUDE.md、把通用技能融合进项目，或初始化整个项目技能集。
+  Use when the user asks to create, redesign, audit, or fix an Agent Skill / SKILL.md, improve its description or triggers, or turn documentation, SOPs, or repeated workflows into a reusable skill; route through eight types and apply the matching description prompt, body template, and quality gates, asking 1–3 focused questions only when evidence is missing. Do NOT use for installing or managing existing skills, executing or explaining an existing skill's business task, building an MCP server, editing AGENTS.md / CLAUDE.md, fusing a generic skill into a project, or initializing a project skill collection.
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash
+license: MIT
 ---
 
-# Skill Development Guide
-
-指导 AI Agent 创建高质量 SKILL.md 文件的完整工作流。本 Skill 实践自身倡导的原则：渐进式披露（核心流程在正文，详细规范在 references/）、代码先于文字、规则优于摘要、Gotchas 防翻车。
-
----
-
-## Quick Start — 5 分钟创建第一个 Skill
-
-```yaml
----
-name: my-first-skill
-description: 当用户想 [做某事] 时使用，[一句话描述能力边界]。
----
-
-# My First Skill
-
-## 步骤
-1. [第一步做什么]
-2. [第二步做什么]
-3. [第三步做什么]
-
-## Gotchas
-- [AI 最容易犯的错误 1]
-- [AI 最容易犯的错误 2]
-```
-
-保存到 `.claude/skills/my-first-skill/SKILL.md` 即可生效。Claude Code、Cursor、Windsurf 三平台自动可用。
-
----
-
-## Phase 1: Discovery — 需求收集
-
-在动手写之前，先回答以下 5 个问题：
-
-| # | 问题 | 为什么重要 |
-|---|------|----------|
-| 1 | **这个 Skill 解决什么问题？** | 定义单一职责（1 Skill = 1 问题） |
-| 2 | **AI 什么时候应该自动触发？** | 写入 description 的触发词 |
-| 3 | **什么时候不应该触发？** | 写入 description 的排除条件 |
-| 4 | **AI 需要什么领域知识？** | 决定 references/ 内容 |
-| 5 | **输出格式是什么？** | 决定 Body 中的模板/代码示例 |
-
-### 蒸馏请求：先检查结构，再确认范围
-
-当用户要求从文档、既有流程或常用操作创建 Skill 时，立即读取 `{baseDir}/references/distillation.md`，再读取材料的标题、目录或操作边界，列出可选范围；这是结构检查，不是语义提取。然后必须确认：
-- 覆盖的任务和明确不覆盖的范围；
-- 每次触发都必须遵守的默认规则；
-- 是否存在仅在特定运行时情境才需要读取的补充规则。
-
-范围未经确认时，只允许检查结构并提问，不得提取语义内容或创建产物。
-
-**判断 Skill vs MCP**：
-- 内部方法论（怎么做）→ Skill
-- 外部 API/工具接入（用什么）→ MCP
-- 纯文字即时指令 → Prompt（不需要 Skill）
-
----
-
-## Phase 2: Design — 结构设计
-
-### 选择设计模式
-
-| 模式 | 适用场景 | Body 结构 |
-|------|---------|----------|
-| **线性流程** | 部署、安装、迁移 | 前置条件 → 步骤 1/2/3 → 降级 → 故障排除 |
-| **决策树+按需加载** | 平台选型、诊断 | 认证 → 决策树 → 按需读取 references/ |
-| **循环迭代** | TDD、代码审查 | 铁律 → 循环体(执行→验证→改进) → 确认清单 |
-| **接力棒循环** | 跨 session 项目 | 读接力棒 → 执行 → 更新接力棒 → 写接力棒 |
-| **多阶段+检查点** | 复杂多周流程 | 阶段模板(活动→产出→决策) → 子 Skill 编排 |
-| **强制性流水线** | 大型开发项目 | 不可跳过的步骤门禁 + 子代理执行 |
-| **目标驱动** | Bug 修复、重构 | 成功标准 → AI 自主迭代直到达标 |
-| **Grilling 质询** | 需求对齐 | AI 主动提问 → 消除模糊 → 再动手 |
-| **共享语言** | 长期维护项目 | CONTEXT.md + ADR 减少重复解释 |
-| **子代理驱动** | 大功能开发 | 主代理制定计划 → 子代理逐任务执行 → 两阶段审查 |
-
-> 详细模式说明和反模式避坑指南见 `references/design-patterns.md`
-
-### 规划目录结构
-
-```
-my-skill/
-├── SKILL.md              ← 唯一必需（<500 行）
-├── scripts/              ← 可选：确定性执行的自动化脚本
-├── references/           ← 可选：AI 按需读取的参考文档
-└── assets/               ← 可选：模板、配置等资源文件
-```
-
-**内容分配原则**：
-- SKILL.md 正文 → 每次触发都适用的 AI 使用规则、流程、约束和验证标准
-- 产出 Skill 的 references/ → 可选；仅放特定运行时情境按需读取的补充规则
-- scripts/ → 需要确定性执行的逻辑（脚本比 AI 生成代码更可靠）
-- assets/ → 配置模板、JSON Schema
-
-本 Skill 自身的 references/ 用于编写阶段按需读取的规范；以上 references/ 规则针对正在创建的目标 Skill。蒸馏型 Skill 的输入材料只用于规则化，不进入产物；不得保留叙述性原文、摘要、背景、来源或文件路径，但可保留执行规则所需的命令、字段名、阈值和固定值。
-
-### 规划 SKILL.md 大纲
-
-写下 Body 的段落标题和每段预估行数。总行数必须 <500。超过就该拆成多个 Skill。
-
----
-
-## Phase 3: Implementation — 编写实施
-
-### Step 1: 编写 Frontmatter
-
-```yaml
----
-name: skill-name                       # 必填：kebab-case，1-64字符，与目录名一致
-description: >                          # 必填：中英双语触发词 + 排除条件
-  [中文描述]。
-  Use when [触发条件] to [目标] by [核心操作] while [限制].
-  Do NOT use when [排除场景].
-allowed-tools: Read, Write, Bash        # 可选：逗号分隔（CodeBuddy兼容）
-license: MIT                            # 可选
----
-```
-
-**description 是灵魂** — 它决定 AI 是否能正确触发。写差了等于白写。
-
-> 跨平台字段差异详见 `references/writing-spec.md`
-
-### Step 2: 编写 Body
-
-Body 结构模板（按需裁剪）：
-
-```markdown
-# Skill 名称
-
-## Overview
-[1-3 句定位说明]
-
-## Workflow
-### Step 1: [第一步]
-[具体操作指令或代码示例]
-
-### Step 2: [第二步]
-[具体操作指令或代码示例]
-
-## Output Format
-[输出模板/格式要求]
-
-## Gotchas
-- [AI 最容易犯的错误 1]
-- [AI 最容易犯的错误 2]
-```
-
-**编写原则**：
-
-| 原则 | 一句话 | 优先级 |
-|------|--------|:--:|
-| **代码先于文字** | 用命令/模板代替冗长描述 | 最高 |
-| **目标驱动优于指令驱动** | 给成功标准而非步骤清单 | 高 |
-| **强制性优于建议性** | "必须"而非"建议" | 高 |
-| **每个 Skill 只干一件事** | 超过 500 行就该拆 | 高 |
-| **规则优于摘要** | 将资料转成触发、动作、决策、约束、例外和验证 | 高 |
-| **Gotchas 防翻车** | 写 AI 最容易犯的错误 | 最高 |
-
-蒸馏型 Skill 未确认范围时，只提问；确认后默认将所有规则写入 SKILL.md。若默认规则过长，应拆分 Skill，而不是移入 references/。
-
-**代码先于文字示例**：
-
-```markdown
-# Bad — 纯文字描述
-检查代码中是否有硬编码密钥，搜索包含 password、secret 等关键词的行...
-
-# Good — 代码 + 命令
-## 检查硬编码密钥
-!`grep -rn "password\|secret\|api_key" src/ --include="*.py" | grep -v test`
-有匹配则标记为安全风险。
-```
-
-AI 读代码的准确度远高于读自然语言。
-
-### Step 3: 创建 scripts/（如需要）
-
-脚本编写五原则：
-
-| 原则 | 说明 |
-|------|------|
-| 确定性输出 | 相同输入 → 相同输出 |
-| 命令行参数化 | 所有配置通过参数传入 |
-| 退出码规范 | 成功 0，失败非 0 |
-| stdout 为结果 | 结果 stdout，错误 stderr |
-| 自说明 | `--help` 输出清晰用法 |
-
-SKILL.md 中引用：`python {baseDir}/scripts/validate.py --config ./config.json`
-
-### Step 4: 创建 references/（仅特定运行时规则需要时）
-
-仅当某些规则只在特定运行时情境需要时，才创建 references/。SKILL.md 中必须用简短引用说明读取条件：
-
-每个目标 Skill reference 只能包含可执行规则及其读取条件；不得包含来源、叙述性原文、摘要、背景或默认规则。规则所需的命令、字段名、阈值和固定值可以保留。
-
-```markdown
-## 运行时补充规则
-当满足特定运行时条件时，读取 `{baseDir}/references/<topic>-rules.md`。
-```
-
-**关键**：references/ 保持一层深度（SKILL.md → references/ 文件），避免深层嵌套。
-
-### Step 5: 创建 assets/（如需要）
-
-放配置模板、JSON Schema 等结构化资源。AI 在生成代码时直接引用保证符合规范。
-
----
-
-## Phase 4: Verification — 质量验证
-
-### 15 项质量检查清单
-
-| # | 检查项 | 通过标准 |
-|---|--------|---------|
-| 1 | description 有触发条件 + 能力边界 + 排除条件？ | 中英双语、含 Use when / Do NOT use |
-| 2 | name 是 kebab-case（1-64 字符）？ | 与目录名一致 |
-| 3 | SKILL.md < 500 行？ | 超过就该拆 |
-| 4 | 每个 Skill 只解决一个问题？ | 单一职责 |
-| 5 | 有代码示例/命令模板而非纯文字？ | 代码先于文字 |
-| 6 | 有 Gotchas 部分？ | 列出 AI 易犯错误 |
-| 7 | 可选 reference 只包含特定运行时规则，并写明读取条件？ | 不含默认规则或输入材料 |
-| 8 | 确定性操作写成 scripts/？ | 脚本 > AI 生成 |
-| 9 | description 有负面触发条件？ | 不适用场景明确 |
-| 10 | 工具依赖已声明（allowed-tools）？ | 不假设工具已安装 |
-| 11 | 流程该"强制"而非"建议"？ | 安全/合规类必须强制 |
-| 12 | 可用"成功标准"替代"步骤指令"？ | 目标驱动模式 |
-| 13 | 需要 CONTEXT.md 共享语言？ | 长期项目考虑建立 |
-| 14 | 在 3 个场景测试过？ | 正常/边缘/不适用 |
-| 15 | 蒸馏型 Skill 已确认范围且只保留规则？ | 不含原文、摘要、背景、来源或文件路径 |
-
-### 三场景测试
-
-| 场景 | 测试什么 |
-|------|---------|
-| **正常场景** | AI 正确触发、按流程执行、产出达标 |
-| **边缘场景** | 大文件/异常输入/边界条件时 Gotchas 是否生效 |
-| **不适用场景** | description 的排除条件是否阻止误触 |
-
-蒸馏型测试：是否先检查结构并列候选、再等待确认；确认后产物是否只保留规则，同时保留必要的可执行字面量。
-
----
+# Skill Development
+
+按 D0–D10 逐点推进；每个决策点只读当前需要的资料，不要一次读完。
+
+## 运行约定
+
+- 先取证后提问：能从用户原话、现有 SKILL、目标项目文件判定的，不提问。
+- 一次只推进一个决策点；缺信息时按 Q 层生成 1–3 个问题，每题给 2–4 个选项、推荐项/依据和默认值。P0（载体/类型、目标/对象、边界、成功、风险）等答复；P1（期望/路径/默认值/严格度/示例深度）可带假设继续；P2（篇幅/措辞）留到验收。
+- 用户授权自行决定/直接做/直接写时，用推荐项继续，不反复确认；假设写进 Blueprint。
+- 维护 Blueprint（可先在对话里草稿，不落盘）；写文件前给用户确认；未确认不写（用户明确说“直接写”除外）。
+- 不一次性加载全部 references；当前类型只读一张类型卡。
+- 只改目标 Skill 目录；覆盖现有文件前先读、保留有效内容并说明变更理由。
+- 指令用祈使句；不写第二人称，也不写第三人称自称；指提需求的人写“用户”。
+- 入口 ≤5000 非空白字符；超限先移细节，不加长入口。
+
+## Q 提问层
+
+Q 是横切层，不是固定问卷：每个 D 点缺信息时才触发，先取证，再只问当前 D 点阻塞的 1–3 个问题。种子见 `references/question-guide.md`，按路由/类型取用并改写，不要照读。
+
+| Q | 时机 | 只问什么 | 输出 |
+|---|---|---|---|
+| Q0 | 入口确定后 | 目标、对象、边界、成功、期望、风险、路径 | 任务卡 |
+| Q1 | D1–D3 | 载体疑点、交付物、主类型 | 决策 |
+| Q2 | D4–D5 | 失败模式、结构/预算 | 决策 |
+| Q3 | D6–D7 | 触发语料、正文缺口 | 草案 |
+| Q4 | D8 | 验收标准/样本 | 验收 |
+
+- Q0 不按字段逐问：能取证/推断的先填，剩余合并成 2–3 问；路径可由仓库约定推断时不单独问，只有调整分类结构/分类名才按 Ask First 提问。
+- P0 的默认值只在用户授权自行决定/直接做/直接写时生效；宿主空跳过不算授权，P0 仍等待。
+- 载体/类型在 Q1/D1–D3 才是 P0，不在 Q0 提前问。
+
+## 任务入口
+
+| 入口 | 识别信号 | 流程 |
+|---|---|---|
+| A 新建 | 从零写 Skill；有任务/材料 | Q0→D1→D7→Blueprint→写→D8→D9 |
+| B 修订 | 已有 SKILL.md；要改准/补规则/改描述 | 读现状→Q0→定位层（类型/描述/正文/结构）→对应 D 点→最小补丁→D8→索引 |
+| C 评估 | 只要求评审/找问题 | Q0→D8 全量→报告；未要求不改写 |
+| D 触发诊断 | 漏触发/误触发/选中不执行 | 读现状→Q0→`description-guide.md`「触发诊断」→D6/D7→复测 |
+| E 资料蒸馏 | 文档/SOP/笔记→Skill | Q0→`decision-guide.md`「E 资料蒸馏」范围门→D1→D7→D8 |
+
+## 决策点地图
+
+| D | 判定问题 | 输出 | 读取 |
+|---|---|---|---|
+| D0 | 新建、修订、评估、触发诊断，还是资料蒸馏？ | 任务入口 A–E；目标/材料；Q0 任务卡 | 本页任务入口 |
+| D1 | 该不该做成 Skill？还是 AGENTS.md、linter/hook、MCP、prompt、slash command？ | 载体判定 + 理由 | `decision-guide.md`「D1 载体判定」 |
+| D2 | 交付的是判断、动作、产物，还是一条红线？ | 交付物类别 | `decision-guide.md`「D2 交付物判定」 |
+| D3 | 八类中哪一类是主类型？是否需要子型或约束层？ | 类型/子型/组合 | `decision-guide.md`「D3 类型判定」+ 对应类型卡 |
+| D4 | 主失败模式是什么？自由度多高？需要哪些结构件？ | 失败模式/自由度/结构件 | `decision-guide.md`「D4 失败模式与形式」 |
+| D5 | 单文件还是带 references/scripts/assets？入口预算多少？ | 目录形态 A–F + 文件清单 | `writing-guide.md`「D5 结构形态」 |
+| D6 | `description` 如何在只看元数据时选对？ | description 草案 + 触发语料 | `description-guide.md` + 当前类型卡「Description 提示词」 |
+| D7 | 正文按什么骨架写？哪些规则必须留在入口？ | 正文大纲/模板 | `writing-guide.md`「D7 正文构建」+ 当前类型卡「正文模板」 |
+| D8 | 结构、触发、行为、回归是否达标？ | 验收报告/修复路由 | `verification-guide.md` |
+| D9 | 落到哪个路径？索引和双语 README 是否同步？ | 文件落盘 + 索引 diff | 本页「落盘检查」 |
+| D10 | 后续如何修订、回归、退役？ | 维护记录 | `verification-guide.md`「D10 维护与退役」 |
+
+## Skill 编写规范
+
+完整硬约束见 `references/authoring-standard.md`；每次创建/修订先读。
+
+- 载体：只有按需、可复用、跨会话稳定的流程才做成 Skill；否则用 AGENTS/linter/MCP/prompt。
+- 类型：先定八类主类型；类型卡必填章节与门槛是硬要求。
+- 文件：`skills/<category>/<name>/SKILL.md`；name/目录 kebab-case；LF。
+- 语气：操作手册；祈使句；不写第二人称/第三人称自称；指提需求的人写“用户”。
+- description：五要素；触发/输入/动作/交付/排除；≤1024。
+- 正文：入口只留每次触发规则；细节进 references（可分组），入口给第一层选择；入口 ≤5000 非空白字符。
+- 验收：L0–L3；`--strict-description`；类型门槛；链接/LF。
+- 落盘：索引/双语 README/AGENTS/CLAUDE 同步；不自动提交。
+
+## Description 规范
+
+- 五要素：触发（`当用户…`）、输入（材料/对象/版本）、动作（`读取/判断/输出…`）、交付（可观察结果）、排除（`不适用于…`）；缺项视为未完成。
+- 写法：`当用户…时使用；读取/判断/输出…；不适用于…`；英文 `Use when …; do …; Do NOT use …`。
+- 语气：祈使句；不写第二人称/第三人称自称；指提需求的人写“用户”。
+- 长度：≤1024 字符，通常 200–600；相邻技能多时写区分事实与排除条件。
+- 禁止：流程摘要、形容词、关键词堆砌。
+- 完整规则与示例见 `references/description-guide.md`「写法规范」；类型句式见当前类型卡 §3。
+
+## Blueprint 门禁
+
+Q0 后在对话中按 `assets/BLUEPRINT-TEMPLATE.md` 建立草稿（不落盘），先填任务卡与问答记录；D7 后补齐载体/类型/失败模式/结构/description/正文骨架/验收门槛。默认给用户确认后才写文件，用户明确说“直接写”时在 Blueprint 记录假设并跳过确认。
+
+## 落盘检查
+
+- 路径 `skills/<category>/<skill-name>/SKILL.md`；目录名与 `name` 同名 kebab-case。
+- 新建/修改后在 `skills/README.md` 对应分类表追加/更新一行；新建分类同时更新「分类总览」。
+- 同一提交同步 `skills/README.en.md`；改 `name` 或目录名时同步索引链接与 `AGENTS.md` / `CLAUDE.md` 引用。
+- LF；无密钥；不自动 commit/push。
 
 ## Gotchas
 
-1. **不要写全能型 Skill** — 超过 500 行、涵盖多个职责 → 拆分
-2. **不要用纯文字描述操作** — AI 读代码/命令比读自然语言准确 10 倍
-3. **不要凭经验直接写** — 先调研最佳实践，基于调研结果写质量翻倍
-4. **不要忘记负面触发条件** — "Do NOT use when..." 和触发条件同等重要
-5. **不要假设工具已安装** — 在 allowed-tools 中声明，或在步骤中写安装命令
-6. **不要把外部 API 调用细节写在 Skill 中** — 那是 MCP 的职责
-7. **不要把内部知识做成 MCP Server** — 那是 Skill 的职责
-8. **不要全部用指令驱动** — 给成功标准让 AI 自主迭代，比列步骤更有效
-9. **不要忽略 CONTEXT.md** — 长期项目建共享语言，减少 ~75% token 消耗
-10. **不要"建议"而要"必须"** — 安全合规类 Skill 用强制措辞，AI 会跳过"建议"
-11. **不要把蒸馏写成摘要** — 输入材料只用于规则化；叙述性内容不得进入产物，必要的可执行字面量可以保留
-
----
+- 类型错配：用教程写规范，或用约束写教程；先回 D3。
+- 描述写成流程摘要：触发后照抄步骤；description 只写选择依据。
+- 人称混用：叙述出现第二人称或第三人称自称；改成祈使句或“用户”。
+- 规范写形容词：不可判定；改成条件 + 正例 + 反例。
+- 教程写死：环境一变就卡；只写关键动作与验证点。
+- 参考混步骤：触发后去执行；参考只写事实。
+- 约束写“建议”：压力下必被绕过；用 MUST/NEVER + 替代动作。
+- 编排无门禁：阶段之间靠“确认无误”；补可验证通过条件。
+- 模板示例漂移：槽位、骨架、示例三套结构；从骨架生成示例。
+- 一次问完所有 D 点：用户疲劳且答案质量低；只问当前 D 点。
+- 问材料里已有的：先取证；问之前先读用户原话、现有 SKILL、项目文件。
+- 问题没有推荐/默认：用户不知道选；每题给 2–4 个选项 + 推荐 + 默认。
+- 用户授权自行决定还反复确认：按推荐继续，假设入 Blueprint。
 
 ## Reference Navigation
 
-按需读取以下参考文档，不要一次性全部加载：
+| 文件 | 内容 | 何时读 |
+|---|---|---|
+| `references/decision-guide.md` | D1–D4 判定树、E 资料蒸馏、决策记录 | 每次新建/诊断都先读 |
+| `references/authoring-standard.md` | 全量编写硬约束 | 每次创建/修订先读 |
+| `references/question-guide.md` | Q0–Q4 提问协议、路由/类型种子、问题卡 | 任一 D 点缺信息时，先读对应种子 |
+| `references/type-<type>.md` | 八类类型卡：description 提示词、正文模板、必填章节、门槛 | D3 定类型后按 `decision-guide.md` 的「类型卡路径」表读当前一张 |
+| `references/description-guide.md` | 五要素、写法、触发测试、触发诊断 | D6，或处理漏/误触发 |
+| `references/writing-guide.md` | 结构形态、预算、frontmatter、正文、结构件、命名 | D5/D7，或入口超限 |
+| `references/verification-guide.md` | L0–L3 验收、报告、修订、维护、落盘 | D8/D10，或评估/回归 |
+| `assets/BLUEPRINT-TEMPLATE.md` | 设计蓝图 | Q0 后填写 |
+| `scripts/validate_skill.py` | L0 机械检查 | D8，或每次落盘后 |
 
-| 文件 | 内容 | 何时读取 |
-|------|------|---------|
-| `{baseDir}/references/writing-spec.md` | Frontmatter 字段矩阵、跨平台差异、scripts/references/规范、变量占位符、内联命令、9 大编写技巧、完整示例 | 写 SKILL.md 需要查具体字段或写法时 |
-| `{baseDir}/references/distillation.md` | 将文档或常用操作转换为纯 AI 使用规则的流程与检查清单 | 新 Skill 以文档、SOP、笔记或常用操作为输入时 |
-| `{baseDir}/references/design-patterns.md` | 10 种设计模式详解、8 个反模式、Skill vs MCP 边界、开发工作流 | 选择设计模式或避坑时 |
-| `{baseDir}/references/four-pillars.md` | 4 大开源仓库深度分析、设计哲学演进、场景推荐 | 参考顶级 Skill 设计方法论时 |
-| `{baseDir}/references/ecosystem.md` | SkillsMP 生态、跨平台兼容矩阵、Harness Engineering、行业趋势 | 了解分发渠道或跨平台策略时 |
-
-空白模板文件：`{baseDir}/assets/SKILL-TEMPLATE.md` — 可直接复制使用。
+不要按顺序全读；按 D 点读当前需要的文件。

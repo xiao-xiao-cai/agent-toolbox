@@ -49,6 +49,15 @@ agent-toolbox/
 - 条目更新改对应目录的 README：新增 SKILL 改 `skills/README.md`，新增推荐改 `recommendations/README.md`，新增模板改 `templates/README.md`，三者同步 `.en.md`。
 - 规则只写在 `AGENTS.md` / `CLAUDE.md`，不要写进根 README。
 
+### 中文文案与标点
+
+- 符合中文表达直觉：文案简短自然，避免生硬的英文直译腔。
+- 克制使用句号，避免一句多句号：连贯分句优先用全角逗号衔接，不要按英文断句方式拆成多个带句号的短句。
+- 标点按场景区分：
+  - 标题、表格简短单元格（名称 / 分类 / 简述）、短列表项：不加末尾句号。
+  - 完整说明段落、注意事项或较长的多句描述：仅在整段末尾按需使用一个句号。
+- 中文语境统一使用全角标点（`，` `、` `：` `？` `（）`），避免中英文标点混用；代码、路径、版本号、命令与数字范围（如 `1-10`、`v2.0`）保持半角。
+
 ### 其他
 
 - 行尾统一 LF（`.gitattributes` 已强制），禁止 CRLF 混入。
@@ -90,6 +99,7 @@ agent-toolbox/
 4. **忽略规则按需审查**：提交前审查工作区里哪些文件需要忽略，只把当前实际存在的写进 `.gitignore`；不要预先罗列暂时用不到的文件类型。
 5. **CI 只在推送后运行**：链接校验由 `.github/workflows/link-check.yml` 在推送、每周一和手动触发时执行；本地没有对应命令，改完靠 CI 兜底。
 6. `.gitattributes` 强制 LF 行尾；Windows 上勿用 CRLF。
+7. **领域更新技能共用一套流程**：10 个 `*-skill-update` 的触发、阶段、失败恢复与完成契约共用同一份措辞；改一处必须同一提交同步 10 份，否则同一任务在不同领域得到不同门禁。
 
 ## 能力路由
 
@@ -102,8 +112,9 @@ agent-toolbox/
 
 | 场景 / 意图 | 能力 | Best for | Fails for | 调用方式 |
 |------------|------|----------|-----------|----------|
-| 创建 / 更新 / 同步 AGENTS.md 与 CLAUDE.md | Skill | 多轮提问、关系判定、最小补丁 | 一次性简单编辑 | `project-rules-generator` |
-| 创建 / 优化 skills/ 下的 SKILL.md | Skill | 编写规范、设计模式、质量清单 | 普通文档写作 | `skill-development` |
+| 创建 / 更新 / 同步 / 审计 AGENTS.md 与 CLAUDE.md | Skill | 证据分流、Rules Plan、最小 diff、加载验证 | 一次性简单编辑、非规则文件载体 | `project-rules-generator` |
+| 创建 / 优化 skills/ 下的 SKILL.md | Skill | 决策点路由、八类模板、交互澄清、编写规范、验收 | 普通文档写作 | `skill-development` |
+| 更新 / 完善目标项目里已有的领域技能 | Skill | 按领域取证、差距分析、最小 diff、索引与验收同步 | 从零初始化整套技能集、通用技能融合 | 对应领域的 `*-skill-update`（10 个） |
 
 ## 参考文档
 

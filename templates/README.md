@@ -12,3 +12,4 @@
 
 | 模板 | 说明 |
 |---|---|
+| [agents-dev-rules](./agents-dev-rules/) | 通用 Agent 开发与设计规范模板，涵盖界面极简、UX/DX/AX 协同、无包袱演进、中文文案规范与执行前需求确认 |

@@ -1,164 +1,101 @@
 ---
 name: project-rules-generator
-description: >
-  交互式生成、更新、维护和同步项目的 AGENTS.md 与 CLAUDE.md 规则文件。
-  Use when users ask to create, initialize, update, modify, maintain, sync,
-  reconcile, or add rules to AGENTS.md or CLAUDE.md. Also use when users
-  explicitly name a nested AGENTS.md, nested CLAUDE.md, or CLAUDE.local.md.
-  Inspect the project, ask focused questions, propose changes, and wait for
-  explicit approval before writing. Do NOT use for GEMINI.md, Cursor rules,
-  other AI-agent configuration, general documentation, or explanations of
-  existing rule files that do not request a change.
-allowed-tools: Read, Write, Edit, Glob, Bash, Grep
-license: MIT
+description: 当用户要求创建、初始化、更新、精简、同步或审计项目的 AGENTS.md 与 CLAUDE.md，或要求把重复口头约定、代码评审意见、仓库特有命令沉淀为 Agent 规则时使用；也用于用户明确点名的嵌套 AGENTS.md、CLAUDE.md 及 CLAUDE.local.md 迁移。读取仓库文档、命令配置与现有规则，按配置/hook、Skill、路径规则、主文件、不写五路分流，交付 AGENTS.md、可选的薄 CLAUDE.md、Rules Plan、最小 diff 与加载验证报告；默认 AGENTS.md 单一真相源，CLAUDE.md 只放 Claude 专属内容。不适用于安装或管理现成 Skill、执行或解释 Skill 的业务任务、编写或评审 SKILL.md、编辑普通 README/文档、初始化 Git 仓库或搭建项目脚手架、把通用 Skill 融合进项目、一次性小改或无需规则文件的仓库，也不处理 AGENTS.md/CLAUDE.md 之外的载体。
 metadata:
-  author: Based on Linux Foundation AGENTS.md spec and Anthropic CLAUDE.md best
-    practices
-  version: 3.0.1
+  version: 4.1.0
 ---
 
-# Project Rules Generator — 交互式 AGENTS.md & CLAUDE.md 生成与更新器
+# 项目规则生成器
 
-生成或安全更新项目的 AGENTS.md 和 CLAUDE.md。创建可使用模板；更新必须先读取现状、判断两文件关系、提出最小补丁并等待明确批准。
+把“Agent 反复做错的事”写成可执行的 `AGENTS.md`，必要时再加一份只放 Claude 专属内容的薄 `CLAUDE.md`。默认不写、从失败反推、写一条能被执行的规则，而不是填满模板。
 
-## 支持范围与成功标准
+## 触发与前置检查
 
-- 默认只处理根 `AGENTS.md` 和 `CLAUDE.md`。
-- 嵌套 `AGENTS.md`、嵌套 `CLAUDE.md` 或 `CLAUDE.local.md` 仅在用户明确点名时处理；不要扩展到其他 AI 配置文件。
-- 更新前必须有可审阅提案；未获明确批准不得写入。
-- 保留用户自定义内容，只修改获批文件和章节。
-- 按实际关系同步公共规则；不因模板默认值迁移关系。
+用户要求创建、更新、精简、同步、审计项目规则文件，或明确点名嵌套规则文件时进入本技能。先做只读检查：
 
-## 总流程
+- 目标文件是否存在；用户要的是创建、更新、同步还是只读审计。
+- 平台是 Codex、Claude Code 还是两者；两者是否已有重复内容。
+- 当前目录及上层是否有 `CLAUDE.local.md`；有则提示它会抑制 `AGENTS.md` 回退。
+- 是否允许写文件、是否允许运行只读检查；用户只说“看看”时按审计处理。
+- 嵌套 `AGENTS.md`、`CLAUDE.md` 只有用户点名才处理；不主动扩展范围。
 
-| 阶段 | 操作 | 产出 |
-|------|------|------|
-| Scan | 读取配置、规则文件和目录 | 技术栈草稿、现有文件 |
-| Classify | 判断文件关系和更新范围 | 关系判定、冲突列表 |
-| Ask | 创建走九轮；更新走 Update Preflight | 确认后的需求 |
-| Propose | 给出最小补丁和审批项 | 待审批提案 |
-| Apply | 仅应用获批补丁 | 已修改文件 |
-| Validate | 检查结构、路径、命令和关系不变量 | 验证结果 |
-| Deliver | 汇总变更和未决事项 | 交付摘要 |
+模式判定：目标不存在→创建；目标存在且用户要改→更新；用户只评审→审计；用户要求两份公共内容一致→同步。创建也要允许得出“不需要规则文件”的结论。
 
-## Step 1: Scan — 自动扫描
+## 阶段与门禁
 
-不要询问可以从仓库得到的信息。先运行只读扫描，再读取命中的配置与规则文件：
+| 阶段 | 负责方 | 输入 | 输出 | 通过条件 |
+|---|---|---|---|---|
+| 0 入口与模式 | 主 Agent | 用户请求、目标路径 | 模式、目标文件、平台、写入许可 | 目标明确；不明确只问 1–3 个 P0 问题 |
+| 1 证据扫描 | 主 Agent | 仓库只读文档、配置、现有规则 | 证据表、现状差异 | 每条结论有来源或标“待确认” |
+| 2 五路分流 | 主 Agent | 证据表 | Rules Plan 初稿（章节选择/去向/动作/预算/删除项） | 每条候选有去向和理由；章节选择表已填；删除项已列出 |
+| 3 最小澄清 | 主 Agent + 用户 | Rules Plan、未决项 | 已确认的 Rules Plan | P0 已回答或采用默认；章节选择已确认；用户批准方案 |
+| 4 草稿与 diff | 主 Agent | 批准的 Rules Plan、现有文件 | 草稿、diff 摘要 | 章节选择与草稿一致；无占位符；关系正确；删除项单独标出 |
+| 5 批准后应用 | 主 Agent + 用户 | diff、批准范围 | 写入后的目标文件 | 只有明确批准的文件和章节被写；无副作用命令 |
+| 6 验证 | 主 Agent | 写入后的文件 | 脚本结果、加载证据、探针结果 | 脚本无 error；核心缺失有理由；至少一项加载证据；反例通过 |
+| 7 交付 | 主 Agent | 全部产物 | 交付报告 | 含改了什么、为什么、验证、未决、回滚 |
 
-```bash
-rg --files -g 'package.json' -g 'pyproject.toml' -g 'go.mod' -g 'pom.xml' -g 'Cargo.toml' -g 'tsconfig.json' -g 'ruff.toml' -g 'pytest.ini' -g 'Dockerfile' -g 'docker-compose*' -g '.github/workflows/*'
-rg --files -g 'AGENTS.md' -g 'CLAUDE.md' -g 'CLAUDE.local.md'
-```
+门禁规则：
 
-- 扫描运行时、包管理器、语言/测试配置、基础设施和顶层结构；将发现结果先展示为默认值。
-- 更新时完整读取范围内的根 `AGENTS.md` 与 `CLAUDE.md`。报告嵌套规则和 `CLAUDE.local.md`，但除非明确点名，不纳入补丁。
-- 不要将 `CLAUDE.local.md` 的个人覆盖内容同步到版本控制文件。
-- 若更新请求下根 `AGENTS.md` 与 `CLAUDE.md` 均不存在：报告缺失并提出创建建议，不写入，也不要启动九轮创建提问。只有用户明确改为创建/初始化流程后，才进入九轮并在写入前再次等待批准。
+- 阶段 1 没完成，不进入阶段 2；证据不足就标“待确认”，不编造命令、路径或平台行为。
+- 阶段 3 没批准，不写文件；用户说“直接做”视为批准当前 Rules Plan，但仍要给 diff、验证和报告；破坏性操作和关系迁移仍需单独批准。
+- 阶段 5 只写已批准内容；部分批准时报告未完成项，不顺手补齐。
+- 阶段 6 没有验证证据，不写“已完成”；验证失败回到对应阶段，不用“基本没问题”结束。
+- 审计模式在阶段 2 后直接出报告，不进入写入阶段。
+- 章节选择不逐节提问：先按 `{baseDir}/references/standard.md` 给出“核心 3 节 + 其余按需”的 Rules Plan，用户在计划上一次性增删；只有拟删除核心节或存在真实取舍时才单独问。
 
-## Step 2: Classify — 判断文件关系
+## 交接物
 
-| 现状 | 公共规则更新 | 默认行为 |
-|------|--------------|----------|
-| 仅 AGENTS.md | 只改现有 AGENTS.md | 提议但不自动创建 CLAUDE.md |
-| 仅 CLAUDE.md | 只改现有 CLAUDE.md | 提议但不自动创建 AGENTS.md |
-| 两份独立 | 对应公共章节是原子变更 | 提案和批准必须覆盖两份对应章节 |
-| CLAUDE.md 首行是 `@AGENTS.md` | 共享规则只在 AGENTS.md | CLAUDE.md 只保留 Claude 专属段 |
-| 引用异常或内容冲突 | 先列差异 | 不写入，等待决定 |
+- **Rules Plan**：按 `{baseDir}/assets/RULES-PLAN.template.md` 填；含任务卡、证据表、关系判定、五路分流、章节选择、内容计划、删除计划、预算、待确认问题、批准记录。它是用户批准的对象。
+- **Diff 摘要**：逐文件列出新增/改写/移动/删除的行或章节；删除项、关系迁移、全量重生成单独标注。
+- **目标文件**：`AGENTS.md` 或 `CLAUDE.md`；默认 `AGENTS.md` 单一真相源，`CLAUDE.md` 第一行 `@AGENTS.md`，只写 Claude 专属内容。
+- **验证报告**：`check_rules.py` 输出、加载命令或探针结果、两个反例、未验证项、回滚方式。
+- **交付报告**：目标与模式、改了什么及依据、删了什么及去向、验证结果、未决问题、建议提交信息（不自动提交）。
+- Rules Plan、diff 与报告在对话中展示，由用户验收；除用户要求外不单独落盘。
 
-### 同步不变量
+## 失败恢复
 
-- 独立模式中，公共规则（包括项目类型规则和能力路由）必须以两份文件对应章节作为一个审批项。只批准一份时不得写入公共规则。
-- 用户若只想改一份，必须明确将该规则标记为该文件的专属规则，之后才可单文件更新。
-- 跨引用模式中，`CLAUDE.md` 保持首行 `@AGENTS.md`；公共规则和公共能力路由只写入 AGENTS.md。
-- 跨引用模式中删除 CLAUDE.md 的重复公共内容是独立的删除审批项，不能由公共规则更新的批准隐含授权。
-- 关系迁移、创建缺失文件、全量重生成和冲突解决均需单独批准。
+| 情况 | 处理 |
+|---|---|
+| 证据不足 | 标“待确认”，问 1–3 个问题；仍不足则停止，不编造 |
+| 候选去向冲突 | 回到阶段 2，按五路分流重新判定 |
+| 用户拒绝方案 | 保留现状，给替代方案；不静默重试 |
+| 两份文件内容冲突 | 列差异，停止写入，等用户决定关系 |
+| 批准范围变化 | 回到阶段 0 重新确认目标与模式 |
+| 验证失败 | 回到对应阶段修复，重新验证 |
+| 写入冲突 | 重新读文件，基于最新内容重做补丁，再请求批准 |
+| 宿主缺少验证工具 | 用人工探针替代；不安装工具、不联网 |
+| 任务范围扩大 | 停止，说明新增范围，重新确认 |
 
-## Step 3: Ask — 分轮提问
+## 下一步唯一
 
-- 创建流程按 `{baseDir}/references/question-rounds.md` 的九轮执行。先展示扫描结果；每条消息最多三个实际问题。
-- 更新流程先执行 `Update Preflight`。推荐建议始终作为更新提案的一部分，不另设建议型更新模式。
-- 用户回答“跳过”时使用扫描到的合理默认值；不要让用户重复填写已发现的技术栈、命令或目录信息。
+- 目标或模式未定 → 只问 1–3 个 P0 问题，不扫描全仓库。
+- 证据未齐 → 继续只读扫描或标“待确认”，不写文件。
+- Rules Plan 未批准 → 等批准；不写目标文件。
+- 已批准未写入 → 按批准范围写入；不运行副作用命令。
+- 已写入未验证 → 跑 `check_rules.py`、加载确认和反例。
+- 验证失败 → 回对应阶段；不开始新任务。
+- 验证通过 → 出交付报告；不自动 commit/push。
 
-## Step 4: Propose — 先给方案再写入
+## 参考文件
 
-提案默认给差异摘要，不展示冗长全文：
+- 判断写什么、写多少、怎么验收：读 `{baseDir}/references/standard.md`。
+- 执行创建/更新/审计/同步、提问、Rules Plan、批准、失败恢复：读 `{baseDir}/references/workflow.md`。
+- 选择两份文件的关系、确认加载方式、排查平台问题：读 `{baseDir}/references/platforms.md`。
+- 需要具体写法或报告样例：读 `{baseDir}/references/examples.md`。
+- 起草文件：用 `{baseDir}/assets/AGENTS.template.md`、`CLAUDE.template.md`、`project-extensions.md`；填写计划用 `RULES-PLAN.template.md`。
+- 机械检查：`python {baseDir}/scripts/check_rules.py <目标文件> --relation <关系> --form <形态>`（Python 3.8+，仅标准库）；默认 warning 不阻断，需要严格判定时加 `--strict`；先跑脚本，再做人工探针。
 
-```text
-=== Proposed Rule Update ===
-Intent: [用户目标]
-Detected relation: [AGENTS-only / CLAUDE-only / independent / @AGENTS cross-reference / ambiguous]
-Scope: [文件和章节]
-Recommendation: [建议及理由]
-Changes: [新增 / 修改 / 删除的差异摘要]
-Approval: [独立公共章节两份一起批准；删除重复内容、迁移和重生成单独批准]
-```
+## 边界
 
-用户未明确批准某个文件或章节时，不得修改它。提案被拒绝或关系仍不明确时，保持文件原样并报告未完成项。
+- Always：写入前读现状；只做最小补丁；保留用户原有内容和换行；统一 LF；交付前删除占位符；写入后验证。
+- Ask First：创建或删除文件；关系迁移；删除重复公共内容；全量重生成；处理嵌套文件；运行任何有副作用的命令。
+- Never：修改 `LICENSE`；自动 commit/push；写入密钥、令牌、内网地址；用模板整份覆盖现有文件；编造命令或平台行为；处理 `AGENTS.md`/`CLAUDE.md` 之外的载体；把 `CLAUDE.local.md` 纳入同步。
 
-## Step 5: Apply — 最小补丁
+## 完成判据
 
-- 更新使用局部 `Edit`，保留用户自定义章节、注释、命令和专属规则；模板只能对照，不能覆盖全文。
-- 独立模式：获批的公共章节同时更新 AGENTS.md 与 CLAUDE.md；Claude 模型、工作流和工具偏好仅改 CLAUDE.md。
-- 跨引用模式：共享规则、项目类型规则和能力路由只改 AGENTS.md；CLAUDE.md 仅改获批的 Claude 专属段，且只在获批删除项中清除重复公共内容。
-- 根文件是默认范围；用户明确点名的嵌套规则文件或 `CLAUDE.local.md` 可独立纳入补丁，但不自动同步。
-- 不自动创建 Git 提交，不以验证为由执行构建、迁移或部署等有副作用命令。
-
-## Step 6: Generate — 创建新文件
-
-只有创建或用户明确批准重生成时才使用模板：
-
-- AGENTS.md → `{baseDir}/assets/agents-template.md`
-- CLAUDE.md → `{baseDir}/assets/claude-template.md`
-- 项目类型章节 → `{baseDir}/assets/project-type-examples.md`
-- 能力路由规则 → `{baseDir}/references/capability-routing.md`
-
-新建时可选择独立模式或 `@AGENTS.md` 跨引用模式：独立模式把公共项目类型规则和完整能力路由写入两份文件；跨引用模式只写入 AGENTS.md，CLAUDE.md 不重复公共内容。
-
-## Step 7: Validate — 交付前检查
-
-使用只读检查验证生成结果，而不是模板资产本身：
-
-```bash
-rg -n '\[[^]]+\]|(^|[[:space:]])/[A-Za-z][A-Za-z0-9_-]*' AGENTS.md CLAUDE.md
-rg -n '^@AGENTS\.md$' CLAUDE.md
-```
-
-- 所有 `[占位符]`、候选斜杠命令和未选框架/工具选项必须替换或删除后才能交付；检查输出中的真实路径可保留。
-- 只修改了明确批准的文件和章节，且用户自定义内容未被静默删除或覆盖。
-- 所有引用的目录和文档路径真实存在；命令包含实际包管理器和可执行参数。
-- 边界完整使用 Always / Ask First / Never，Never 含 `❌`。
-- 独立模式的受影响公共规则在两份文件中完整一致；跨引用模式的 CLAUDE.md 首行是 `@AGENTS.md` 且没有重复公共路由。
-- 未批准的冲突、迁移、缺失文件、嵌套文件和重复内容删除均未改动。
-- 普通项目规则文件不超过 200 行；Monorepo 根不超过 150 行，子包不超过 60 行。
-
-## Step 8: Deliver — 交付摘要
-
-报告实际修改的文件和章节、每个文件的新增/修改/删除、未采纳建议和剩余风险，以及验证清单结果。`CLAUDE.local.md` 仅用于个人本地配置并加入 `.gitignore`。
-
-## Gotchas
-
-1. 不要把解释文件内容、GEMINI.md、Cursor rules 或普通文档误判为本 Skill 的写入请求。
-2. 不要因模板默认独立模式覆盖已有 `@AGENTS.md` 关系。
-3. 不要在未确认时写入、删除、重排或创建文件。
-4. 不要用全量模板覆盖带用户自定义规则的现有文件。
-5. 不要只改一份独立文件的公共规则，或把未标记为专属的规则当作单文件规则。
-6. 不要把 Claude 专属设置复制到 AGENTS.md，或把公共路由复制到跨引用的 CLAUDE.md。
-7. 不要自动同步 `CLAUDE.local.md` 或嵌套规则。
-8. 不要静默处理冲突或重复内容删除。
-9. 不要交付模板占位符、候选命令或未选技术栈项。
-
-## 三场景自检
-
-- 正常：两份独立文件更新公共规则时，先提出两份对应补丁；只在两份章节一起获批后写入。
-- 边缘：跨引用、关系异常、冲突或缺失文件时，先列出决定项；跨引用的重复内容仅在删除获批后移除。
-- 不适用：用户只要求解释已有规则，或要求改 GEMINI.md/Cursor rules 时，不使用本 Skill，也不修改文件。
-
-## 参考资源
-
-| 资源 | 路径 | 何时读取 |
-|------|------|----------|
-| 提问脚本 | `{baseDir}/references/question-rounds.md` | 创建或更新提问时 |
-| AGENTS 模板 | `{baseDir}/assets/agents-template.md` | 创建或用户批准重生成时 |
-| CLAUDE 模板 | `{baseDir}/assets/claude-template.md` | 创建或关系迁移提案时 |
-| 项目类型章节 | `{baseDir}/assets/project-type-examples.md` | 项目类型确定后 |
-| 能力路由 | `{baseDir}/references/capability-routing.md` | 项目使用扩展能力时 |
+- 创建：目标文件已写并验证，或明确给出“不需要规则文件”的证据与理由。
+- 更新：只改批准范围，原有有效内容保留，diff 与验证报告齐全。
+- 审计：只读报告含分级问题、证据、建议动作和未验证项，没有写入。
+- 同步：两份文件公共内容一致，或已明确迁移为单一真相源并单独批准。
+- 章节：章节选择与 Rules Plan 一致；核心 3 节缺失时有理由和脚本 warning。
+- 任何模式：`check_rules.py` 无 error，至少一项加载证据，报告可让用户判断是否完成。

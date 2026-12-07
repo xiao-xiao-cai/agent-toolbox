@@ -12,3 +12,4 @@
 
 | Template | Note |
 |---|---|
+| [agents-dev-rules](./agents-dev-rules/) | Reusable Agent development and design rules covering minimal UI, UX/DX/AX alignment, clean evolution, Chinese copy conventions, and pre-execution confirmation |
