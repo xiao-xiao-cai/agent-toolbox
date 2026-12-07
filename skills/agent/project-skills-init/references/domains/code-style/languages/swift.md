@@ -194,5 +194,5 @@
 - `swift-format`，https://github.com/swiftlang/swift-format ；SwiftLint，https://github.com/realm/SwiftLint 。
 - Swift 并发与 actor，https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/ ；`Task` 与取消，https://developer.apple.com/documentation/swift/task 。
 - Swift Package Manager，https://www.swift.org/documentation/package-manager/ ；XCTest，https://developer.apple.com/documentation/xctest ；swift-testing，https://github.com/swiftlang/swift-testing 。
-- SwiftUI 生命周期与 `.task`，https://developer.apple.com/documentation/swiftui/view/task(priority:_:) ；OSLog，https://developer.apple.com/documentation/os/logging 。
+- SwiftUI 生命周期与 `.task`，https://developer.apple.com/documentation/swiftui/view/task(name:priority:file:line:_:) ；OSLog，https://developer.apple.com/documentation/os/logging 。
 - 2/4 空格、100–120 行宽、SwiftLint 规则选择属团队约定；Swift 没有官方全量排版标准。

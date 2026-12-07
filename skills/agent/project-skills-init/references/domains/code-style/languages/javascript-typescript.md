@@ -235,7 +235,7 @@ Node 在单线程事件循环上执行 JavaScript，同步阻塞会停住同一�
 
 - TypeScript《TSConfig Reference》：`strict`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`verbatimModuleSyntax` 的语义与默认值。https://www.typescriptlang.org/tsconfig/
 - TypeScript《Modules Reference》：`exports`、`moduleResolution: nodenext` 与 ESM/CJS 互操作。https://www.typescriptlang.org/docs/handbook/modules/reference.html
-- Node.js《The Node.js Event Loop》：事件循环阶段与阻塞的后果。https://nodejs.org/en/learn/asynchronous-work/event-loop-timelines
+- Node.js《The Node.js Event Loop》：事件循环阶段与阻塞的后果。https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick
 - Node.js《Worker threads》与《Async context》：CPU 任务转移与请求上下文传递。https://nodejs.org/api/worker_threads.html
 - Express《Error handling》与《Migrating to Express 5》：四参错误中间件、async rejection 的行为差异。https://expressjs.com/en/guide/error-handling.html
 - Fastify《Errors》与 NestJS《Exception filters》《Validation》：错误处理器、序列化 schema、白名单校验。https://docs.nestjs.com/exception-filters

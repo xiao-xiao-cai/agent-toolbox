@@ -135,5 +135,5 @@
 - Google Java Style 对 Javadoc 的范围与标签要求，https://google.github.io/styleguide/javaguide.html ；Go Doc Comments，https://go.dev/doc/comment 。
 - Rustdoc 文档注释与 `missing_docs` lint，https://doc.rust-lang.org/rustdoc/ ；Rust API Guidelines 对文档与示例的建议，https://rust-lang.github.io/api-guidelines/ 。
 - Microsoft C# XML 文档注释，https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/ ；JSDoc，https://jsdoc.app/ ；TSDoc，https://tsdoc.org/ 。
-- PHP-FIG PSR-5 仍为 Draft，https://www.php-fig.org/psr/psr-5/ ；Doxygen 注释命令，https://www.doxygen.nl/manual/commands.html 。
+- PHP-FIG PSR-5 仍为 Draft，https://github.com/php-fig/fig-standards/blob/master/proposed/phpdoc.md ；Doxygen 注释命令，https://www.doxygen.nl/manual/commands.html 。
 - 待办标记格式、示例纳入测试、生成代码标记属团队约定或社区惯例，按项目工具链决定。

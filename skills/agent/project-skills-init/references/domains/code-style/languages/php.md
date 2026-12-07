@@ -232,7 +232,7 @@
 - PSR-1 基础编码规范：PHP 标签、编码与命名空间约定，状态仍为 Accepted。https://www.php-fig.org/psr/psr-1/ （未直验）
 - PSR-12 扩展编码风格：状态页仍列 Accepted，但已被 PER 取代，新项目不用。https://www.php-fig.org/psr/psr-12/ （直验状态页）
 - PSR-4 自动加载：命名空间与目录映射，Composer 的 `autoload.psr-4` 为实现方。https://www.php-fig.org/psr/psr-4/ （未直验）
-- PSR-5 PHPDoc 标准：仍为 Draft，不作为官方强制要求。https://www.php-fig.org/psr/psr-5/ （未直验）
+- PSR-5 PHPDoc 标准：仍为 Draft，不作为官方强制要求。https://github.com/php-fig/fig-standards/blob/master/proposed/phpdoc.md （未直验）
 - PHP-CS-Fixer 与 PHP_CodeSniffer 的 PER 规则集，版本以 Releases 为准。https://github.com/PHP-CS-Fixer/PHP-CS-Fixer · https://github.com/squizlabs/PHP_CodeSniffer （未直验）
 - PHPStan 级别、基线与配置项，以官方文档为准。https://phpstan.org/config-reference （未直验）
 - PHPUnit 的属性、数据提供器与断言写法。https://docs.phpunit.de/ （未直验）

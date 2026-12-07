@@ -190,7 +190,7 @@
 
 - Kotlin Coding Conventions，https://kotlinlang.org/docs/coding-conventions.html 。
 - Kotlin 空安全与平台类型，https://kotlinlang.org/docs/null-safety.html ；协程基础与取消，https://kotlinlang.org/docs/coroutines-basics.html 。
-- kotlinx.serialization，https://kotlinlang.org/docs/serialization.html ；Kotlin 显式 API 模式，https://kotlinlang.org/docs/api-guidelines.html 。
+- kotlinx.serialization，https://kotlinlang.org/docs/serialization.html ；Kotlin 显式 API 模式，https://kotlinlang.org/docs/api-guidelines-simplicity.html 。
 - ktlint，https://ktlint.github.io/ ；detekt，https://detekt.dev/ ；JUnit5，https://junit.org/junit5/docs/current/user-guide/ 。
 - Android 协程与生命周期，https://developer.android.com/kotlin/coroutines ；`runTest`，https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/ 。
 - 行宽 100/120、扩展函数克制、参数数量阈值为团队约定或经验值（非标准）；工具版本以 Releases 为准。

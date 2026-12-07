@@ -154,7 +154,7 @@
 ## 落地参考（核验日期 2026-12-06）
 
 - React Hook Form《Controller》《FormState》《Resolver》：受控与非受控、脏状态与错误摘要，https://react-hook-form.com/docs/usecontroller 、https://react-hook-form.com/docs/useform/formstate 、https://react-hook-form.com/docs/useform 。
-- TanStack Form《Form and Field State》《Validation》：字段级订阅、校验时机与异步校验，https://tanstack.com/form/latest/docs/framework/react/guides/form-and-field-state 、https://tanstack.com/form/latest/docs/framework/react/guides/validation 。
+- TanStack Form《Reactivity》《Validation》：字段级订阅、校验时机与异步校验，https://tanstack.com/form/latest/docs/framework/react/guides/reactivity 、https://tanstack.com/form/latest/docs/framework/react/guides/validation 。
 - Zod 与 JSON Schema：共享 schema、类型推导与解析行为，https://zod.dev/ 、https://json-schema.org/ 。
 - RFC 6901 定义 JSON Pointer；RFC 9457 定义问题详情；字段路径与错误体按后端契约核对，https://www.rfc-editor.org/rfc/rfc6901 、https://www.rfc-editor.org/rfc/rfc9457 。
 - MDN《File》《FileList》《FormData》与预签名 URL 实践：文件选择、上传状态与直传对象存储，https://developer.mozilla.org/en-US/docs/Web/API/File 、https://developer.mozilla.org/en-US/docs/Web/API/FileList 、https://developer.mozilla.org/en-US/docs/Web/API/FormData 。
